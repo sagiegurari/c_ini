@@ -1,5 +1,11 @@
 ## CHANGELOG
 
+### v0.1.2 (2026-12-28)
+
+* Require CMake 3.16
+* Update GitHub Actions (checkout v4, CodeQL v3, macos-26-intel)
+* Fix unchecked allocations and NULL handling
+
 ### v0.1.1
 
 * Maintenance: Update string_buffer dependency

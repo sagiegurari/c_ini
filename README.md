@@ -26,7 +26,7 @@ This library provides both parsing INI text/files and creating INI text/files.
 #include <stdlib.h>
 
 
-int main()
+int main(void)
 {
   struct Ini *ini = ini_parse_string("; some comment\n\
       key=value\n\

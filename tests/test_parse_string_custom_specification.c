@@ -3,7 +3,7 @@
 #include <stdlib.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   struct IniSpecification *specification = ini_new_specification();
 
@@ -23,7 +23,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

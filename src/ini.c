@@ -13,6 +13,10 @@ static void _ini_release_ini_section(struct IniSection *);
 struct IniSpecification *ini_new_specification(void)
 {
   struct IniSpecification *specification = malloc(sizeof(struct IniSpecification));
+  if (specification == NULL)
+  {
+    return(NULL);
+  }
 
   specification->comment_character         = ';';
   specification->allow_comment_after_value = true;
@@ -30,7 +34,11 @@ struct Ini *ini_parse_string(char *ini_text, struct IniSpecification *specificat
   bool release_specification = false;
   if (specification == NULL)
   {
-    specification         = ini_new_specification();
+    specification = ini_new_specification();
+    if (specification == NULL)
+    {
+      return(NULL);
+    }
     release_specification = true;
   }
 
@@ -38,6 +46,18 @@ struct Ini *ini_parse_string(char *ini_text, struct IniSpecification *specificat
   struct Vector          *sections        = vector_new();
   struct Vector          *key_value_pairs = vector_new();
   struct StringFNStrings lines            = stringfn_split_lines_and_trim(ini_text);
+  if (buffer == NULL || sections == NULL || key_value_pairs == NULL || lines.strings == NULL)
+  {
+    stringfn_release_strings_struct(lines);
+    stringbuffer_release(buffer);
+    vector_release(key_value_pairs);
+    vector_release(sections);
+    if (release_specification)
+    {
+      free(specification);
+    }
+    return(NULL);
+  }
   bool                   valid            = true;
   char                   *section_name    = NULL;
   for (int index = 0; index < lines.count; index++)
@@ -57,6 +77,11 @@ struct Ini *ini_parse_string(char *ini_text, struct IniSpecification *specificat
         if (section_name != NULL || vector_size(key_value_pairs))
         {
           struct IniSection *section = malloc(sizeof(struct IniSection));
+          if (section == NULL)
+          {
+            valid = false;
+            break;
+          }
           section->name = section_name;
           if (section->name == NULL)
           {
@@ -109,6 +134,12 @@ struct Ini *ini_parse_string(char *ini_text, struct IniSpecification *specificat
   if (section_name != NULL || vector_size(key_value_pairs))
   {
     struct IniSection *section = malloc(sizeof(struct IniSection));
+    if (section == NULL)
+    {
+      valid = false;
+    }
+    else
+    {
     section->name = section_name;
     if (section->name == NULL)
     {
@@ -118,9 +149,26 @@ struct Ini *ini_parse_string(char *ini_text, struct IniSpecification *specificat
     section->key_value_pairs = (struct IniKeyValue **)vector_to_array(key_value_pairs);
     vector_clear(key_value_pairs);
     vector_push(sections, section);
+    }
   }
 
   struct Ini *ini = malloc(sizeof(struct Ini));
+  if (ini == NULL)
+  {
+    valid = false;
+    ini = calloc(1, sizeof(struct Ini));
+    if (ini == NULL)
+    {
+      stringbuffer_release(buffer);
+      vector_release(key_value_pairs);
+      vector_release(sections);
+      if (release_specification)
+      {
+        free(specification);
+      }
+      return(NULL);
+    }
+  }
   ini->count    = vector_size(sections);
   ini->sections = (struct IniSection **)vector_to_array(sections);
 
@@ -156,6 +204,10 @@ char *ini_to_string(struct Ini *ini)
   }
 
   struct StringBuffer *buffer = stringbuffer_new();
+  if (buffer == NULL)
+  {
+    return(NULL);
+  }
 
   for (size_t index = 0; index < ini->count; index++)
   {
@@ -246,6 +298,12 @@ static struct IniKeyValue *_ini_split_key_value(struct StringBuffer *buffer, cha
   }
 
   struct IniKeyValue *key_value_pair = malloc(sizeof(struct IniKeyValue));
+  if (key_value_pair == NULL)
+  {
+    free(key);
+    free(value);
+    return(NULL);
+  }
   key_value_pair->key   = key;
   key_value_pair->value = value;
 
@@ -255,6 +313,11 @@ static struct IniKeyValue *_ini_split_key_value(struct StringBuffer *buffer, cha
 
 static char *_ini_parse_value(struct StringBuffer *buffer, char *value, struct IniSpecification *specification)
 {
+  if (value == NULL)
+  {
+    return(NULL);
+  }
+
   size_t value_length = strlen(value);
 
   if (!value_length)
