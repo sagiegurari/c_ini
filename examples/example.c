@@ -3,7 +3,7 @@
 #include <stdlib.h>
 
 
-int main()
+int main(void)
 {
   struct Ini *ini = ini_parse_string("; some comment\n\
       key=value\n\
