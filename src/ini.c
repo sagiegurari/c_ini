@@ -72,7 +72,7 @@ struct Ini *ini_parse_string(char *ini_text, struct IniSpecification *specificat
 
     if (line[0] == '[')
     {
-      if (line[line_length - 1] == ']')
+      if (line_length > 2 && line[line_length - 1] == ']')
       {
         if (section_name != NULL || vector_size(key_value_pairs))
         {
@@ -93,7 +93,14 @@ struct Ini *ini_parse_string(char *ini_text, struct IniSpecification *specificat
           vector_push(sections, section);
         }
 
-        section_name = stringfn_substring(line, 1, line_length - 2);
+        char *section_name_untrimmed = stringfn_substring(line, 1, line_length - 2);
+        section_name = stringfn_trim(section_name_untrimmed);
+        free(section_name_untrimmed);
+        if (section_name == NULL || !strlen(section_name))
+        {
+          valid = false;
+          break;
+        }
       }
       else
       {
@@ -327,7 +334,8 @@ static char *_ini_parse_value(struct StringBuffer *buffer, char *value, struct I
 
   stringbuffer_clear(buffer);
 
-  bool in_escape = false;
+  bool in_escape        = false;
+  bool comment_stripped = false;
   for (size_t index = 0; index < value_length; index++)
   {
     char character = value[index];
@@ -356,6 +364,7 @@ static char *_ini_parse_value(struct StringBuffer *buffer, char *value, struct I
     }
     else if (character == specification->comment_character && specification->allow_comment_after_value)
     {
+      comment_stripped = true;
       break;
     }
     else
@@ -371,6 +380,16 @@ static char *_ini_parse_value(struct StringBuffer *buffer, char *value, struct I
 
   free(value);
   value = stringbuffer_to_string(buffer);
+
+  if (value != NULL && comment_stripped)
+  {
+    size_t parsed_length = strlen(value);
+    while (parsed_length > 0 && (value[parsed_length - 1] == ' ' || value[parsed_length - 1] == '\t'))
+    {
+      parsed_length--;
+      value[parsed_length] = '\0';
+    }
+  }
 
   return(value);
 } /* _ini_parse_value */
@@ -390,6 +409,10 @@ static void _ini_value_to_string(struct StringBuffer *buffer, char *value, bool 
     if (value[index] == '\n')
     {
       stringbuffer_append_string(buffer, "\\n");
+    }
+    else if (value[index] == ';')
+    {
+      stringbuffer_append_string(buffer, "\\;");
     }
     else if (is_key && value[index] == '=')
     {

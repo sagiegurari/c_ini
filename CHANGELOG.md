@@ -1,5 +1,9 @@
 ## CHANGELOG
 
+### v0.1.3 (2026-12-30)
+
+* Fix empty section header parsing, escape comment characters when writing INI text, and trim trailing whitespace before inline comments.
+
 ### v0.1.2 (2026-12-28)
 
 * Require CMake 3.16
