@@ -2,7 +2,7 @@
 
 ### v0.1.3 (2026-12-30)
 
-* Fix empty section header parsing, escape comment characters when writing INI text, and trim trailing whitespace before inline comments. Thanks @xzsxhcs for reporting.
+* Fix empty section header parsing, escape comment characters when writing INI text, and trim trailing whitespace before inline comments.
 
 ### v0.1.2 (2026-12-28)
 
