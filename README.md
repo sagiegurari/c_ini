@@ -1,8 +1,6 @@
 # ini
 
-[![CI](https://github.com/sagiegurari/c_ini/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/sagiegurari/c_ini/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/sagiegurari/c_ini)](https://github.com/sagiegurari/c_ini/releases)
-[![license](https://img.shields.io/github/license/sagiegurari/c_ini)](https://github.com/sagiegurari/c_ini/blob/master/LICENSE)
+[![CI](https://github.com/sagiegurari/c_ini/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/sagiegurari/c_ini/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/sagiegurari/c_ini)](https://github.com/sagiegurari/c_ini/releases) [![license](https://img.shields.io/github/license/sagiegurari/c_ini)](https://github.com/sagiegurari/c_ini/blob/master/LICENSE)
 
 > INI parser/writer for C.
 
